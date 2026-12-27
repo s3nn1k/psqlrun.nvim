@@ -1,4 +1,4 @@
-# psqlrun
+# psqlrun.nvim
 
 Neovim plugin: run SQL files and visual selections through `psql` into a
 reusable bottom split.
@@ -16,9 +16,10 @@ reusable bottom split.
   and non-zero exits render as errors; a query killed by `timeout_ms` renders as
   `error (timeout)`; output is capped by `max_lines`; `q` closes the window and
   the next run reuses it. The buffer is read-only; `<C-s>` saves it to a file -
-  next to the query file by default (`<query>.<service>.result.txt`),
-  timestamped under `stdpath("data")/psqlrun` for selections; the path is
-  editable in the prompt.
+  next to the query file by default (`<query>.<service>.result.txt`); a
+  selection from a named buffer uses that buffer's directory, otherwise the
+  path is timestamped under `stdpath("data")/psqlrun`; the path is editable in
+  the prompt.
 
 ## Requirements
 
@@ -46,7 +47,7 @@ All `setup()` keys are optional:
 With `vim.pack`:
 
 ```lua
-vim.pack.add({ "https://github.com/s3nn1k/psqlrun" })
+vim.pack.add({ "https://github.com/s3nn1k/psqlrun.nvim" })
 require("psqlrun").setup()
 ```
 
@@ -54,7 +55,7 @@ With lazy.nvim:
 
 ```lua
 {
-	"s3nn1k/psqlrun",
+	"s3nn1k/psqlrun.nvim",
 	version = "*",
 	ft = { "sql" },
 	dependencies = { "nvim-telescope/telescope.nvim" },

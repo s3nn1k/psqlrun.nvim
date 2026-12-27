@@ -173,7 +173,7 @@ local function file_target()
 			return nil
 		end
 	end
-	return { path = path, source = path }
+	return { path = path, source = path, source_path = path }
 end
 
 local function selection_target()
@@ -186,7 +186,8 @@ local function selection_target()
 		vim.notify("psqlrun: empty visual selection", vim.log.levels.WARN)
 		return nil
 	end
-	return { text = text, source = "(selection)" }
+	local path = expand_path(vim.api.nvim_buf_get_name(0))
+	return { text = text, source = "(selection)", source_path = path ~= "" and path or nil }
 end
 
 local function psql_args(service, target, columns)
@@ -213,7 +214,7 @@ end
 local function execute(service, target)
 	local win = result.open(config.result_keymaps)
 	local columns = vim.api.nvim_win_get_width(win)
-	result.show_running(service, target.source, config.result_keymaps)
+	result.show_running(service, target.source, target.source_path, config.result_keymaps)
 	local started_at = vim.uv.hrtime()
 	local timeout_timer = nil
 	local timeout_hit = false
@@ -230,6 +231,7 @@ local function execute(service, target)
 				result.show({
 					service = service,
 					source = target.source,
+					source_path = target.source_path,
 					elapsed_seconds = (vim.uv.hrtime() - started_at) / 1e9,
 					code = done.code,
 					stdout = done.stdout,
