@@ -1,4 +1,4 @@
-# psqlrun
+# psqlrun.nvim
 
 Neovim plugin: run SQL files and visual selections through `psql` into a
 reusable bottom split.
@@ -47,7 +47,7 @@ All `setup()` keys are optional:
 With `vim.pack`:
 
 ```lua
-vim.pack.add({ "https://github.com/s3nn1k/psqlrun" })
+vim.pack.add({ "https://github.com/s3nn1k/psqlrun.nvim" })
 require("psqlrun").setup()
 ```
 
@@ -55,7 +55,7 @@ With lazy.nvim:
 
 ```lua
 {
-	"s3nn1k/psqlrun",
+	"s3nn1k/psqlrun.nvim",
 	version = "*",
 	ft = { "sql" },
 	dependencies = { "nvim-telescope/telescope.nvim" },
