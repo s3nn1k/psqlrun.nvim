@@ -26,8 +26,12 @@ end
 local function save_result(buf)
 	local ok, err = pcall(function()
 		local data_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "psqlrun")
-		local default_path =
-			M.default_result_path(vim.b[buf].psqlrun_service, vim.b[buf].psqlrun_source, data_dir, result_timestamp)
+		local default_path = M.default_result_path(
+			vim.b[buf].psqlrun_service,
+			vim.b[buf].psqlrun_source_path or vim.b[buf].psqlrun_source,
+			data_dir,
+			result_timestamp
+		)
 		vim.ui.input({ prompt = "psqlrun: save result to: ", default = default_path }, function(chosen)
 			if not chosen or chosen == "" then
 				return
@@ -86,7 +90,7 @@ local function open_window(buf)
 	return vim.api.nvim_open_win(buf, false, { split = "below", win = -1 })
 end
 
-local function render(lines, service, source, keymaps)
+local function render(lines, service, source, source_path, keymaps)
 	local buf = ensure_buffer(keymaps)
 	vim.bo[buf].modifiable = true
 	vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
@@ -94,6 +98,7 @@ local function render(lines, service, source, keymaps)
 	vim.bo[buf].modified = false
 	vim.b[buf].psqlrun_service = service
 	vim.b[buf].psqlrun_source = source
+	vim.b[buf].psqlrun_source_path = source_path
 	local win = open_window(buf)
 	pcall(vim.api.nvim_win_set_cursor, win, { 1, 0 })
 	return win
@@ -110,11 +115,11 @@ function M.open(keymaps)
 	return open_window(ensure_buffer(keymaps))
 end
 
-function M.show_running(service, source, keymaps)
+function M.show_running(service, source, source_path, keymaps)
 	return render({
 		"-- service: " .. service .. " | source: " .. source .. " | status: running...",
 		"",
-	}, service, source, keymaps)
+	}, service, source, source_path, keymaps)
 end
 
 function M.show(done)
@@ -143,7 +148,13 @@ function M.show(done)
 		.. string.format("%.3fs", done.elapsed_seconds)
 		.. " | status: "
 		.. status
-	return render(vim.list_extend({ header, "" }, cut.lines), done.service, done.source, done.result_keymaps)
+	return render(
+		vim.list_extend({ header, "" }, cut.lines),
+		done.service,
+		done.source,
+		done.source_path,
+		done.result_keymaps
+	)
 end
 
 return M

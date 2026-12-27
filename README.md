@@ -16,9 +16,10 @@ reusable bottom split.
   and non-zero exits render as errors; a query killed by `timeout_ms` renders as
   `error (timeout)`; output is capped by `max_lines`; `q` closes the window and
   the next run reuses it. The buffer is read-only; `<C-s>` saves it to a file -
-  next to the query file by default (`<query>.<service>.result.txt`),
-  timestamped under `stdpath("data")/psqlrun` for selections; the path is
-  editable in the prompt.
+  next to the query file by default (`<query>.<service>.result.txt`); a
+  selection from a named buffer uses that buffer's directory, otherwise the
+  path is timestamped under `stdpath("data")/psqlrun`; the path is editable in
+  the prompt.
 
 ## Requirements
 

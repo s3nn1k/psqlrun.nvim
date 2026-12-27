@@ -655,6 +655,47 @@ describe("run", function()
 		last_exit_callback({ code = 0, stdout = "", stderr = "" })
 	end)
 
+	it("saves a named-file selection next to that file", function()
+		drain_scheduled_events()
+		stub_system()
+		psqlrun.pick_service = function(callback)
+			callback("svc")
+		end
+		local file = write_file("named/q.sql", { "select 1" })
+		vim.cmd("edit " .. vim.fn.fnameescape(file))
+		vim.api.nvim_win_set_cursor(0, { 1, 0 })
+		vim.cmd("normal! V")
+		assert.truthy(vim.fn.mode():find("^V"))
+
+		psqlrun.run_selection()
+		assert.is_false(spawns_file())
+		assert.same("select 1", spawned_inline_command())
+		last_exit_callback({ code = 0, stdout = "1\n", stderr = "" })
+		assert.is_true(vim.wait(500, function()
+			return result_header() ~= nil
+		end))
+		drain_scheduled_events()
+
+		local original_input = vim.ui.input
+		local input_opts
+		vim.ui.input = function(opts, on_confirm)
+			input_opts = opts
+			on_confirm(nil)
+		end
+		local press_ok, press_err = pcall(function()
+			local buf = vim.fn.bufnr("psqlrun://result")
+			local win = vim.fn.win_findbuf(buf)[1]
+			vim.api.nvim_set_current_win(win)
+			feed_keys("<Esc>")
+			feed_keys("<C-s>")
+		end)
+		vim.ui.input = original_input
+		cleanup_result()
+		assert.is_true(press_ok, press_err)
+		assert.truthy(input_opts)
+		assert.same(vim.fs.joinpath(vim.fs.dirname(file), "q.svc.result.txt"), input_opts.default)
+	end)
+
 	it("refuses run_selection outside visual mode without throwing", function()
 		drain_scheduled_events()
 		stub_system()
